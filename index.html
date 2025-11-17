@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❤️ 锅盖头朋友版爱心祝福</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f5f5f9; /* 聊天界面底色 */
+      min-height: 100vh;
+      font-family: "微软雅黑", sans-serif;
+      padding: 15px 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .author-tag {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      color: #999;
+      font-size: 12px;
+      z-index: 999;
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      max-width: 280px;
+      width: 90%;
+      text-align: center;
+      z-index: 999;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 12px;
+    }
+
+    .modal-content {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      background: #ff6b8b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 18px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 多色气泡（和截图一致的浅框） */
+    .hint {
+      position: absolute;
+      border-radius: 12px;
+      padding: 8px 12px;
+      max-width: 160px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      z-index: 10;
+      transition: all 2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    /* 截图同款多色背景 */
+    .hint-yellow { background: #fff9e6; border: 1px solid #fce8c3; }
+    .hint-pink { background: #fff0f6; border: 1px solid #ffccd5; }
+    .hint-green { background: #f0f9e8; border: 1px solid #e1f3d8; }
+    .hint-white { background: #ffffff; border: 1px solid #f0f0f0; }
+
+    .hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #ff6b8b;
+    }
+
+    .hint-close {
+      cursor: pointer;
+      font-size: 14px;
+      color: #999;
+    }
+
+    .hint-content {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.4;
+    }
+
+    .more-btn {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ff6b8b;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="author-tag">作者：锅盖头</div>
+
+  <div class="modal" id="modal1">
+    <div class="modal-title">❤️ 锅盖头
+   爱心祝福</div>
+    <div class="modal-content">点击按钮，祝福汇聚成爱心~</div>
+    <button class="btn" id="btn1">开启祝福</button>
+  </div>
+
+  <div class="more-btn" id="moreBtn1">+</div>
+
+  <audio id="audio1" src="music.mp3" loop preload="auto"></audio>
+
+  <script>
+    (function() {
+      const modal = document.getElementById('modal1');
+      const btn = document.getElementById('btn1');
+      const moreBtn = document.getElementById('moreBtn1');
+      const audio = document.getElementById('audio1');
+      
+      // 适配手机的爱心坐标（缩小尺寸，适配手机屏幕）
+      function getHeartPoints(centerX, centerY) {
+        const points = [];
+        const scale = 18; // 手机适配的爱心尺寸（更小）
+        for (let t = 0; t < Math.PI * 2; t += 0.1) {
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          points.push({
+            x: centerX + x * scale,
+            y: centerY - y * scale
+          });
+        }
+        return points;
+      }
+
+      btn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        audio.play().catch(err => {
+          document.body.addEventListener('click', () => audio.play(), {once: true});
+        });
+        initHeartBlessing();
+      });
+
+      moreBtn.addEventListener('click', function() {
+        createHint(`加我QQ好友👇<br><a href="https://qm.qq.com/q/8Ht7QefOmY" target="_blank" style="color:#ff6b8b;">https://qm.qq.com/q/8Ht7QefOmY</a>`, true);
+      });
+
+      function initHeartBlessing() {
+        const wishList = [
+          "身体健康", "多穿衣服", "我想你", "元气满满",
+          "保持微笑", "心想事成", "天天开心😉", "天冷加衣",
+          "期待见面", "别太累啦", "好好爱自己", "多喝水~",
+          "记得吃水果", "平安喜乐", "万事顺意"
+        ];
+        // 截图同款气泡颜色
+        const hintColors = ["hint-yellow", "hint-pink", "hint-green", "hint-white"];
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        const heartPoints = getHeartPoints(centerX, centerY);
+        let pointIndex = 0;
+
+        window.createHint = function(content, isSpecial = false) {
+          const hint = document.createElement('div');
+          // 随机应用截图同款多色背景
+          const randomColor = hintColors[Math.floor(Math.random() * hintColors.length)];
+          hint.className = `hint ${randomColor}`;
+          
+          const tagText = isSpecial ? "提示" : "提示 天天开心😉";
+          hint.innerHTML = `
+            <div class="hint-header">
+              <span>${tagText}</span>
+              <span class="hint-close">×</span>
+            </div>
+            <div class="hint-content">${content}</div>
+          `;
+
+          // 手机端随机初始位置
+          const randomX = Math.random() * window.innerWidth * 0.7 + 15;
+          const randomY = Math.random() * window.innerHeight * 0.7 + 30;
+          hint.style.left = `${randomX}px`;
+          hint.style.top = `${randomY}px`;
+          document.body.appendChild(hint);
+
+          // 移动到爱心位置
+          setTimeout(() => {
+            const targetPoint = heartPoints[pointIndex % heartPoints.length];
+            hint.style.left = `${targetPoint.x}px`;
+            hint.style.top = `${targetPoint.y}px`;
+            pointIndex++;
+          }, 300);
+
+          // 关闭按钮
+          hint.querySelector('.hint-close').addEventListener('click', () => {
+            hint.style.opacity = 0;
+            setTimeout(() => hint.remove(), 300);
+          });
+        }
+
+        // 中等速度：400ms生成一个
+        let count = 0;
+        const midInterval = setInterval(() => {
+          const randomWish = wishList[Math.floor(Math.random() * wishList.length)];
+          createHint(randomWish);
+          count++;
+
+          if (count === 6) {
+            moreBtn.style.display = 'flex';
+          }
+
+          if (count >= 30) {
+            clearInterval(midInterval);
+            setInterval(() => {
+              const randomWish = wishList[Math.floor(Math.random() * wishList.length)];
+              createHint(randomWish);
+            }, 600);
+          }
+        }, 400);
+      }
+    })();
+  </script>
+</body>
+</html>
